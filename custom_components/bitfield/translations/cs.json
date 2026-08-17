@@ -1,0 +1,390 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Bitfield",
+        "description": "Vyber senzor, jehož hodnota se má rozložit po bitech. Musí hlásit celé číslo — stavové slovo, chybový registr, bajt příznaků.\n\nV dalším kroku se rovnou definují bity.",
+        "data": {
+          "source": "Zdrojová entita",
+          "name": "Název"
+        },
+        "data_description": {
+          "source": "Celé číslo, z jehož bitů vzniknou entity.",
+          "name": "Nech prázdné a použije se název zdrojové entity."
+        }
+      },
+      "reconfigure": {
+        "title": "Bitfield",
+        "description": "Změň, která entita se rozkládá, nebo přejmenuj tenhle bitfield. Bity a skupiny zůstanou zachované.",
+        "data": {
+          "source": "Zdrojová entita",
+          "name": "Název"
+        },
+        "data_description": {
+          "source": "Celé číslo, z jehož bitů vzniknou entity.",
+          "name": "Nech prázdné a použije se název zdrojové entity."
+        }
+      },
+      "add_bit": {
+        "title": "Přidání bitu",
+        "description": "Pojmenuj jeden bit zdrojové hodnoty. Existují jen bity, které tu nadefinuješ — pro zbytek nevzniká nic.",
+        "data": {
+          "name": "Název",
+          "index": "Index bitu",
+          "device_class": "Typ entity",
+          "invert": "Invertovat",
+          "create_entity": "Vytvořit entitu"
+        },
+        "data_description": {
+          "name": "Co bit znamená, např. Přehřátí. Název zařízení se doplní automaticky, neopakuj ho.",
+          "index": "Počítá se od nejnižšího bitu, takže bit 0 je ten úplně vpravo.",
+          "device_class": "Určuje ikonu a slovní vyjádření zapnuto/vypnuto ve frontendu. Nech prázdné pro obyčejný on/off senzor.",
+          "invert": "Pro bity typu active-low, kde 0 znamená, že podmínka platí.",
+          "create_entity": "Vypni, pokud chceš bit jen nadefinovat pro použití ve skupinách a nechceš pro něj samostatnou entitu."
+        }
+      },
+      "edit_bit": {
+        "title": "Úprava bitu",
+        "description": "Změny se projeví na stávající entitě — historie zůstane zachovaná i při změně indexu.",
+        "data": {
+          "name": "Název",
+          "index": "Index bitu",
+          "device_class": "Typ entity",
+          "invert": "Invertovat",
+          "create_entity": "Vytvořit entitu"
+        },
+        "data_description": {
+          "name": "Co bit znamená, např. Přehřátí. Název zařízení se doplní automaticky, neopakuj ho.",
+          "index": "Počítá se od nejnižšího bitu, takže bit 0 je ten úplně vpravo.",
+          "device_class": "Určuje ikonu a slovní vyjádření zapnuto/vypnuto ve frontendu. Nech prázdné pro obyčejný on/off senzor.",
+          "invert": "Pro bity typu active-low, kde 0 znamená, že podmínka platí.",
+          "create_entity": "Vypni, pokud chceš bit jen nadefinovat pro použití ve skupinách a nechceš pro něj samostatnou entitu."
+        }
+      },
+      "add_group": {
+        "title": "Přidání skupiny",
+        "description": "Spoj několik bitů do jedné entity — třeba Problém s napájením, který je zapnutý, kdykoli je aktivní přepětí, podpětí, nadproud nebo podproud.\n\nBit může patřit do libovolného počtu skupin a zároveň mít vlastní entitu.",
+        "data": {
+          "name": "Název",
+          "members": "Bity",
+          "logic": "Logika",
+          "device_class": "Typ entity",
+          "invert": "Invertovat"
+        },
+        "data_description": {
+          "members": "Členové se vyhodnocují až po svém vlastním invertu, takže bit označený jako invertovaný přispívá svým významem.",
+          "logic": "Kterýkoli znamená, že skupina je zapnutá, jakmile je zapnutý jeden člen.",
+          "device_class": "Určuje ikonu a slovní vyjádření zapnuto/vypnuto ve frontendu. Nech prázdné pro obyčejný on/off senzor.",
+          "invert": "Otočí výsledek celé skupiny."
+        }
+      },
+      "edit_group": {
+        "title": "Úprava skupiny",
+        "description": "Změny se projeví na stávající entitě, historie tedy zůstane zachovaná.",
+        "data": {
+          "name": "Název",
+          "members": "Bity",
+          "logic": "Logika",
+          "device_class": "Typ entity",
+          "invert": "Invertovat"
+        },
+        "data_description": {
+          "members": "Členové se vyhodnocují až po svém vlastním invertu, takže bit označený jako invertovaný přispívá svým významem.",
+          "logic": "Kterýkoli znamená, že skupina je zapnutá, jakmile je zapnutý jeden člen.",
+          "device_class": "Určuje ikonu a slovní vyjádření zapnuto/vypnuto ve frontendu. Nech prázdné pro obyčejný on/off senzor.",
+          "invert": "Otočí výsledek celé skupiny."
+        }
+      },
+      "edit": {
+        "title": "Úprava",
+        "description": "Vyber, co chceš změnit.",
+        "data": {
+          "target": "Bit nebo skupina"
+        }
+      },
+      "remove": {
+        "title": "Odebrání",
+        "description": "Všechno vybrané se smaže i s entitou. Odebraný bit zmizí zároveň ze všech skupin, které ho používaly.",
+        "data": {
+          "target": "Bity a skupiny"
+        }
+      },
+      "no_bits": {
+        "title": "Zatím žádné bity",
+        "description": "Skupina spojuje bity, takže musí být z čeho vybírat. Přidej nejdřív bit."
+      },
+      "import_template": {
+        "title": "Import ze šablony",
+        "description": "Vytvoří najednou všechny bity a skupiny jednoho registru. Šablony jsou YAML soubory ve složce {path} popisující známé zařízení — formát je popsaný v tamním README.",
+        "data": {
+          "template": "Šablona",
+          "mode": "Když už nějaké bity existují"
+        },
+        "data_description": {
+          "mode": "Sloučení nechá stávající bity být, takže dvojí použití téže šablony nic nezmění."
+        }
+      },
+      "no_templates": {
+        "title": "Žádné šablony",
+        "description": "Není co importovat. Vlož YAML soubor do složky {path}, nebo nakonfiguruj jeden bitfield ručně a vyexportuj ho."
+      },
+      "imported": {
+        "title": "Naimportováno",
+        "description": "{template}: vytvořeno {created}, přeskočeno {skipped}.\n\nNezapomeň uložit volbou Hotovo."
+      },
+      "export_template": {
+        "title": "Export do šablony",
+        "description": "Zapíše stávající konfiguraci — {bits} bitů a {groups} skupin — do YAML souboru ve složce {path}, připravenou k použití na dalším zařízení téhož typu.\n\nExistující soubor stejného jména se přepíše.",
+        "data": {
+          "filename": "Název souboru"
+        },
+        "data_description": {
+          "filename": "Přípona .yaml se doplní sama."
+        }
+      },
+      "nothing_to_export": {
+        "title": "Není co exportovat",
+        "description": "Nadefinuj nejdřív aspoň jeden bit."
+      },
+      "exported": {
+        "title": "Vyexportováno",
+        "description": "Zapsáno do {path}."
+      },
+      "templates_unreadable": {
+        "title": "Šablony nelze vypsat",
+        "description": "Složku {path} se nepodařilo přečíst:\n\n{error}\n\nOvěř, že existuje a že do ní Home Assistant vidí."
+      },
+      "menu": {
+        "title": "Bitfield",
+        "description": "Zatím nakonfigurováno: {bits} bitů, {groups} skupin.\n\nRozeber registr rovnou tady — ručně, nebo najednou ze šablony. Bitfield vznikne až volbou Hotovo; když teď odejdeš, nevznikne nic.",
+        "menu_options": {
+          "add_bit": "Přidat bit",
+          "add_group": "Přidat skupinu",
+          "edit": "Upravit",
+          "remove": "Odebrat",
+          "import_template": "Import ze šablony",
+          "export_template": "Export do šablony",
+          "finish": "Hotovo"
+        }
+      }
+    },
+    "error": {
+      "source_in_use": "Tuhle entitu už rozkládá jiný záznam Bitfieldu.",
+      "name_required": "Zadej název.",
+      "index_in_use": "Tenhle index už používá jiný bit.",
+      "members_required": "Vyber alespoň jeden bit.",
+      "template_not_found": "Šablona už tam není: {error}",
+      "template_unreadable": "Soubor se šablonou se nepodařilo přečíst: {error}",
+      "template_invalid": "Šablona není platná: {error}",
+      "write_denied": "Chybí oprávnění k zápisu: {error}",
+      "write_failed": "Soubor se nepodařilo zapsat: {error}",
+      "unexpected_error": "Došlo k nečekané chybě: {error}. Úplný výpis je v logu Home Assistanta."
+    },
+    "abort": {
+      "reconfigure_successful": "Bitfield byl upraven."
+    }
+  },
+  "options": {
+    "step": {
+      "add_bit": {
+        "title": "Přidání bitu",
+        "description": "Pojmenuj jeden bit zdrojové hodnoty. Existují jen bity, které tu nadefinuješ — pro zbytek nevzniká nic.",
+        "data": {
+          "name": "Název",
+          "index": "Index bitu",
+          "device_class": "Typ entity",
+          "invert": "Invertovat",
+          "create_entity": "Vytvořit entitu"
+        },
+        "data_description": {
+          "name": "Co bit znamená, např. Přehřátí. Název zařízení se doplní automaticky, neopakuj ho.",
+          "index": "Počítá se od nejnižšího bitu, takže bit 0 je ten úplně vpravo.",
+          "device_class": "Určuje ikonu a slovní vyjádření zapnuto/vypnuto ve frontendu. Nech prázdné pro obyčejný on/off senzor.",
+          "invert": "Pro bity typu active-low, kde 0 znamená, že podmínka platí.",
+          "create_entity": "Vypni, pokud chceš bit jen nadefinovat pro použití ve skupinách a nechceš pro něj samostatnou entitu."
+        }
+      },
+      "edit_bit": {
+        "title": "Úprava bitu",
+        "description": "Změny se projeví na stávající entitě — historie zůstane zachovaná i při změně indexu.",
+        "data": {
+          "name": "Název",
+          "index": "Index bitu",
+          "device_class": "Typ entity",
+          "invert": "Invertovat",
+          "create_entity": "Vytvořit entitu"
+        },
+        "data_description": {
+          "name": "Co bit znamená, např. Přehřátí. Název zařízení se doplní automaticky, neopakuj ho.",
+          "index": "Počítá se od nejnižšího bitu, takže bit 0 je ten úplně vpravo.",
+          "device_class": "Určuje ikonu a slovní vyjádření zapnuto/vypnuto ve frontendu. Nech prázdné pro obyčejný on/off senzor.",
+          "invert": "Pro bity typu active-low, kde 0 znamená, že podmínka platí.",
+          "create_entity": "Vypni, pokud chceš bit jen nadefinovat pro použití ve skupinách a nechceš pro něj samostatnou entitu."
+        }
+      },
+      "add_group": {
+        "title": "Přidání skupiny",
+        "description": "Spoj několik bitů do jedné entity — třeba Problém s napájením, který je zapnutý, kdykoli je aktivní přepětí, podpětí, nadproud nebo podproud.\n\nBit může patřit do libovolného počtu skupin a zároveň mít vlastní entitu.",
+        "data": {
+          "name": "Název",
+          "members": "Bity",
+          "logic": "Logika",
+          "device_class": "Typ entity",
+          "invert": "Invertovat"
+        },
+        "data_description": {
+          "members": "Členové se vyhodnocují až po svém vlastním invertu, takže bit označený jako invertovaný přispívá svým významem.",
+          "logic": "Kterýkoli znamená, že skupina je zapnutá, jakmile je zapnutý jeden člen.",
+          "device_class": "Určuje ikonu a slovní vyjádření zapnuto/vypnuto ve frontendu. Nech prázdné pro obyčejný on/off senzor.",
+          "invert": "Otočí výsledek celé skupiny."
+        }
+      },
+      "edit_group": {
+        "title": "Úprava skupiny",
+        "description": "Změny se projeví na stávající entitě, historie tedy zůstane zachovaná.",
+        "data": {
+          "name": "Název",
+          "members": "Bity",
+          "logic": "Logika",
+          "device_class": "Typ entity",
+          "invert": "Invertovat"
+        },
+        "data_description": {
+          "members": "Členové se vyhodnocují až po svém vlastním invertu, takže bit označený jako invertovaný přispívá svým významem.",
+          "logic": "Kterýkoli znamená, že skupina je zapnutá, jakmile je zapnutý jeden člen.",
+          "device_class": "Určuje ikonu a slovní vyjádření zapnuto/vypnuto ve frontendu. Nech prázdné pro obyčejný on/off senzor.",
+          "invert": "Otočí výsledek celé skupiny."
+        }
+      },
+      "edit": {
+        "title": "Úprava",
+        "description": "Vyber, co chceš změnit.",
+        "data": {
+          "target": "Bit nebo skupina"
+        }
+      },
+      "remove": {
+        "title": "Odebrání",
+        "description": "Všechno vybrané se smaže i s entitou. Odebraný bit zmizí zároveň ze všech skupin, které ho používaly.",
+        "data": {
+          "target": "Bity a skupiny"
+        }
+      },
+      "no_bits": {
+        "title": "Zatím žádné bity",
+        "description": "Skupina spojuje bity, takže musí být z čeho vybírat. Přidej nejdřív bit."
+      },
+      "import_template": {
+        "title": "Import ze šablony",
+        "description": "Vytvoří najednou všechny bity a skupiny jednoho registru. Šablony jsou YAML soubory ve složce {path} popisující známé zařízení — formát je popsaný v tamním README.",
+        "data": {
+          "template": "Šablona",
+          "mode": "Když už nějaké bity existují"
+        },
+        "data_description": {
+          "mode": "Sloučení nechá stávající bity být, takže dvojí použití téže šablony nic nezmění."
+        }
+      },
+      "no_templates": {
+        "title": "Žádné šablony",
+        "description": "Není co importovat. Vlož YAML soubor do složky {path}, nebo nakonfiguruj jeden bitfield ručně a vyexportuj ho."
+      },
+      "imported": {
+        "title": "Naimportováno",
+        "description": "{template}: vytvořeno {created}, přeskočeno {skipped}.\n\nNezapomeň uložit volbou Hotovo."
+      },
+      "export_template": {
+        "title": "Export do šablony",
+        "description": "Zapíše stávající konfiguraci — {bits} bitů a {groups} skupin — do YAML souboru ve složce {path}, připravenou k použití na dalším zařízení téhož typu.\n\nExistující soubor stejného jména se přepíše.",
+        "data": {
+          "filename": "Název souboru"
+        },
+        "data_description": {
+          "filename": "Přípona .yaml se doplní sama."
+        }
+      },
+      "nothing_to_export": {
+        "title": "Není co exportovat",
+        "description": "Nadefinuj nejdřív aspoň jeden bit."
+      },
+      "exported": {
+        "title": "Vyexportováno",
+        "description": "Zapsáno do {path}."
+      },
+      "templates_unreadable": {
+        "title": "Šablony nelze vypsat",
+        "description": "Složku {path} se nepodařilo přečíst:\n\n{error}\n\nOvěř, že existuje a že do ní Home Assistant vidí."
+      },
+      "menu": {
+        "title": "Bitfield",
+        "description": "Nakonfigurováno: {bits} bitů, {groups} skupin.\n\nNic se neuloží, dokud nezvolíš Hotovo.",
+        "menu_options": {
+          "add_bit": "Přidat bit",
+          "add_group": "Přidat skupinu",
+          "edit": "Upravit",
+          "remove": "Odebrat",
+          "import_template": "Import ze šablony",
+          "export_template": "Export do šablony",
+          "finish": "Hotovo"
+        }
+      }
+    },
+    "error": {
+      "name_required": "Zadej název.",
+      "index_in_use": "Tenhle index už používá jiný bit.",
+      "members_required": "Vyber alespoň jeden bit.",
+      "template_not_found": "Šablona už tam není: {error}",
+      "template_unreadable": "Soubor se šablonou se nepodařilo přečíst: {error}",
+      "template_invalid": "Šablona není platná: {error}",
+      "write_denied": "Chybí oprávnění k zápisu: {error}",
+      "write_failed": "Soubor se nepodařilo zapsat: {error}",
+      "unexpected_error": "Došlo k nečekané chybě: {error}. Úplný výpis je v logu Home Assistanta."
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "merge": "Ponechat a doplnit chybějící",
+        "replace": "Smazat a vytvořit podle šablony"
+      }
+    },
+    "logic": {
+      "options": {
+        "any": "Kterýkoli z bitů (OR)",
+        "all": "Všechny bity (AND)"
+      }
+    },
+    "device_class": {
+      "options": {
+        "battery": "Baterie (vybitá)",
+        "battery_charging": "Nabíjení baterie",
+        "carbon_monoxide": "Detekce oxidu uhelnatého",
+        "cold": "Chlad",
+        "connectivity": "Připojeno",
+        "door": "Dveře",
+        "garage_door": "Garážová vrata",
+        "gas": "Detekce plynu",
+        "heat": "Horko",
+        "light": "Detekce světla",
+        "lock": "Zámek (zapnuto = odemčeno)",
+        "moisture": "Vlhkost nebo únik vody",
+        "motion": "Pohyb",
+        "moving": "Pohybuje se",
+        "occupancy": "Obsazenost",
+        "opening": "Otevření",
+        "plug": "Zapojeno do zásuvky",
+        "power": "Detekce napájení",
+        "presence": "Přítomnost (zapnuto = doma)",
+        "problem": "Problém",
+        "running": "Běží",
+        "safety": "Bezpečnost (zapnuto = nebezpečí)",
+        "smoke": "Detekce kouře",
+        "sound": "Detekce zvuku",
+        "tamper": "Manipulace",
+        "update": "Dostupná aktualizace",
+        "vibration": "Vibrace",
+        "window": "Okno"
+      }
+    }
+  }
+}

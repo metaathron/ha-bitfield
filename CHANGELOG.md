@@ -1,0 +1,43 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[semantic versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] — 2026-08-16
+
+First public release.
+
+### Added
+
+- Split an integer sensor into individually named `binary_sensor` entities, one per bit.
+  Only bits you define exist; nothing is generated for the rest of the register.
+- Per bit: a name, the index, an optional `binary_sensor` device class, inversion for
+  active-low bits, and a switch to define a bit without giving it an entity of its own.
+- Groups combining several bits into one entity, with *any* (OR) or *all* (AND) logic.
+  A bit can belong to any number of groups and still have its own entity. Members are
+  evaluated after their own inversion, so an inverted bit contributes its meaning rather
+  than its raw value.
+- YAML templates in `custom_components/bitfield/templates/`. Export a configured register
+  and apply it to the next identical device. Groups reference bits by index, so a template
+  stands on its own anywhere. Importing merges by default and is idempotent; replacing is
+  opt-in.
+- Setup runs straight on into the editor, so a device can be described in one sitting —
+  pick the source, import a template or add bits by hand, Finish.
+- Bits and groups are edited from a menu under Configure. The working copy is written once
+  at Finish, so a session of edits, or a twenty-bit import, costs a single reload.
+- Own icon and logo, displayed by Home Assistant 2026.3 and newer.
+- Czech and English translations.
+
+### Notes on behaviour
+
+- *Unavailable* is kept distinct from *off*. If the source is unavailable, unknown, or not a
+  whole number, every generated entity goes unavailable — a fault register that silently
+  reads "no faults" because the device dropped off the bus is worse than no sensor at all.
+- Bits are identified internally rather than by their index, so fixing a typo in an index or
+  renaming a bit keeps the entity and its history.
+- One state listener per source, regardless of how many bits and groups are configured.
+- A negative source value is logged once as informational: the register is signed, and bits
+  at or above the sign bit will always read 1.
+
+[1.0.0]: https://github.com/metaathron/ha-bitfield/releases/tag/v1.0.0
