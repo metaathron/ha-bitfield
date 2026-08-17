@@ -1,0 +1,33 @@
+name: Feature request
+description: Suggest a new feature or improvement for the ha-bitfield integration
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the suggestion! Please fill in the details below.
+
+  - type: textarea
+    id: feature-description
+    attributes:
+      label: Requested feature
+      description: What would you like the integration to do?
+    validations:
+      required: true
+
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation / use case
+      description: Why is this needed, what problem does it solve? Which device or register does it come from?
+    validations:
+      required: false
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Is there a current workaround — a template sensor, a group helper, something else?
+    validations:
+      required: false

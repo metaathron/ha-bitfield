@@ -1,0 +1,12 @@
+{
+  "domain": "bitfield",
+  "name": "Bitfield",
+  "codeowners": ["@metaathron"],
+  "config_flow": true,
+  "documentation": "https://github.com/metaathron/ha-bitfield",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/metaathron/ha-bitfield/issues",
+  "loggers": ["custom_components.bitfield"],
+  "requirements": [],
+  "version": "1.0.0"
+}

@@ -1,0 +1,390 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Bitfield",
+        "description": "Pick the sensor whose value should be split into bits. It has to report a whole number — a status word, a fault register, a flag byte.\n\nThe next step defines the bits.",
+        "data": {
+          "source": "Source entity",
+          "name": "Name"
+        },
+        "data_description": {
+          "source": "The integer whose bits will become entities.",
+          "name": "Leave empty to use the source entity's own name."
+        }
+      },
+      "reconfigure": {
+        "title": "Bitfield",
+        "description": "Change which entity is decoded, or rename this bitfield. Bits and groups are kept.",
+        "data": {
+          "source": "Source entity",
+          "name": "Name"
+        },
+        "data_description": {
+          "source": "The integer whose bits will become entities.",
+          "name": "Leave empty to use the source entity's own name."
+        }
+      },
+      "add_bit": {
+        "title": "Add a bit",
+        "description": "Name one bit of the source value. Only bits you define here exist — nothing is created for the rest.",
+        "data": {
+          "name": "Name",
+          "index": "Bit index",
+          "device_class": "Entity type",
+          "invert": "Invert",
+          "create_entity": "Create an entity"
+        },
+        "data_description": {
+          "name": "What the bit means, e.g. Overheating. The device name is prefixed automatically, so do not repeat it here.",
+          "index": "Counted from the least significant bit, so bit 0 is the rightmost one.",
+          "device_class": "Decides the icon and the on/off wording in the frontend. Leave empty for a plain on/off sensor.",
+          "invert": "For active-low bits, where 0 means the condition is true.",
+          "create_entity": "Turn off to define the bit for use in groups without adding an entity of its own."
+        }
+      },
+      "edit_bit": {
+        "title": "Edit bit",
+        "description": "Changes apply to the existing entity — its history is kept even when the index changes.",
+        "data": {
+          "name": "Name",
+          "index": "Bit index",
+          "device_class": "Entity type",
+          "invert": "Invert",
+          "create_entity": "Create an entity"
+        },
+        "data_description": {
+          "name": "What the bit means, e.g. Overheating. The device name is prefixed automatically, so do not repeat it here.",
+          "index": "Counted from the least significant bit, so bit 0 is the rightmost one.",
+          "device_class": "Decides the icon and the on/off wording in the frontend. Leave empty for a plain on/off sensor.",
+          "invert": "For active-low bits, where 0 means the condition is true.",
+          "create_entity": "Turn off to define the bit for use in groups without adding an entity of its own."
+        }
+      },
+      "add_group": {
+        "title": "Add a group",
+        "description": "Combine several bits into one entity — for example a Power supply problem that is on whenever overvoltage, undervoltage, overcurrent or undercurrent is active.\n\nA bit can belong to any number of groups and still have its own entity.",
+        "data": {
+          "name": "Name",
+          "members": "Bits",
+          "logic": "Logic",
+          "device_class": "Entity type",
+          "invert": "Invert"
+        },
+        "data_description": {
+          "members": "Members are evaluated after their own inversion, so a bit already marked as inverted contributes its meaning.",
+          "logic": "Any means the group is on as soon as one member is on.",
+          "device_class": "Decides the icon and the on/off wording in the frontend. Leave empty for a plain on/off sensor.",
+          "invert": "Flips the result of the whole group."
+        }
+      },
+      "edit_group": {
+        "title": "Edit group",
+        "description": "Changes apply to the existing entity, so its history is kept.",
+        "data": {
+          "name": "Name",
+          "members": "Bits",
+          "logic": "Logic",
+          "device_class": "Entity type",
+          "invert": "Invert"
+        },
+        "data_description": {
+          "members": "Members are evaluated after their own inversion, so a bit already marked as inverted contributes its meaning.",
+          "logic": "Any means the group is on as soon as one member is on.",
+          "device_class": "Decides the icon and the on/off wording in the frontend. Leave empty for a plain on/off sensor.",
+          "invert": "Flips the result of the whole group."
+        }
+      },
+      "edit": {
+        "title": "Edit",
+        "description": "Pick what to change.",
+        "data": {
+          "target": "Bit or group"
+        }
+      },
+      "remove": {
+        "title": "Remove",
+        "description": "Everything selected is deleted along with its entity. A removed bit also disappears from every group that used it.",
+        "data": {
+          "target": "Bits and groups"
+        }
+      },
+      "no_bits": {
+        "title": "No bits yet",
+        "description": "A group combines bits, so there has to be at least one to pick from. Add a bit first."
+      },
+      "import_template": {
+        "title": "Import from template",
+        "description": "Create every bit and group of a register at once. Templates are YAML files in {path} describing a known device — see the README there for the format.",
+        "data": {
+          "template": "Template",
+          "mode": "If bits already exist"
+        },
+        "data_description": {
+          "mode": "Merging leaves existing bits alone, so applying the same template twice changes nothing."
+        }
+      },
+      "no_templates": {
+        "title": "No templates found",
+        "description": "There is nothing to import. Put a YAML file in {path}, or configure one bitfield by hand and export it."
+      },
+      "imported": {
+        "title": "Imported",
+        "description": "{template}: {created} created, {skipped} skipped.\n\nRemember to choose Finish to save."
+      },
+      "export_template": {
+        "title": "Export as template",
+        "description": "Write the current configuration — {bits} bit(s) and {groups} group(s) — to a YAML file in {path}, ready to apply to another device of the same kind.\n\nAn existing file with the same name is overwritten.",
+        "data": {
+          "filename": "File name"
+        },
+        "data_description": {
+          "filename": "The .yaml extension is added automatically."
+        }
+      },
+      "nothing_to_export": {
+        "title": "Nothing to export",
+        "description": "Define at least one bit first."
+      },
+      "exported": {
+        "title": "Exported",
+        "description": "Written to {path}."
+      },
+      "templates_unreadable": {
+        "title": "Templates could not be listed",
+        "description": "{path} could not be read:\n\n{error}\n\nCheck that the directory exists and that Home Assistant may read it."
+      },
+      "menu": {
+        "title": "Bitfield",
+        "description": "Configured so far: {bits} bit(s), {groups} group(s).\n\nDefine the register now — by hand, or in one go from a template. The bitfield is created when you choose Finish; leaving now creates nothing.",
+        "menu_options": {
+          "add_bit": "Add a bit",
+          "add_group": "Add a group",
+          "edit": "Edit",
+          "remove": "Remove",
+          "import_template": "Import from template",
+          "export_template": "Export as template",
+          "finish": "Finish"
+        }
+      }
+    },
+    "error": {
+      "source_in_use": "This entity is already decoded by another Bitfield entry.",
+      "name_required": "Enter a name.",
+      "index_in_use": "Another bit already uses this index.",
+      "members_required": "Select at least one bit.",
+      "template_not_found": "That template is gone: {error}",
+      "template_unreadable": "The template file could not be read: {error}",
+      "template_invalid": "The template is not valid: {error}",
+      "write_denied": "No permission to write there: {error}",
+      "write_failed": "The file could not be written: {error}",
+      "unexpected_error": "Something unexpected went wrong: {error}. The full traceback is in the Home Assistant log."
+    },
+    "abort": {
+      "reconfigure_successful": "Bitfield was updated."
+    }
+  },
+  "options": {
+    "step": {
+      "add_bit": {
+        "title": "Add a bit",
+        "description": "Name one bit of the source value. Only bits you define here exist — nothing is created for the rest.",
+        "data": {
+          "name": "Name",
+          "index": "Bit index",
+          "device_class": "Entity type",
+          "invert": "Invert",
+          "create_entity": "Create an entity"
+        },
+        "data_description": {
+          "name": "What the bit means, e.g. Overheating. The device name is prefixed automatically, so do not repeat it here.",
+          "index": "Counted from the least significant bit, so bit 0 is the rightmost one.",
+          "device_class": "Decides the icon and the on/off wording in the frontend. Leave empty for a plain on/off sensor.",
+          "invert": "For active-low bits, where 0 means the condition is true.",
+          "create_entity": "Turn off to define the bit for use in groups without adding an entity of its own."
+        }
+      },
+      "edit_bit": {
+        "title": "Edit bit",
+        "description": "Changes apply to the existing entity — its history is kept even when the index changes.",
+        "data": {
+          "name": "Name",
+          "index": "Bit index",
+          "device_class": "Entity type",
+          "invert": "Invert",
+          "create_entity": "Create an entity"
+        },
+        "data_description": {
+          "name": "What the bit means, e.g. Overheating. The device name is prefixed automatically, so do not repeat it here.",
+          "index": "Counted from the least significant bit, so bit 0 is the rightmost one.",
+          "device_class": "Decides the icon and the on/off wording in the frontend. Leave empty for a plain on/off sensor.",
+          "invert": "For active-low bits, where 0 means the condition is true.",
+          "create_entity": "Turn off to define the bit for use in groups without adding an entity of its own."
+        }
+      },
+      "add_group": {
+        "title": "Add a group",
+        "description": "Combine several bits into one entity — for example a Power supply problem that is on whenever overvoltage, undervoltage, overcurrent or undercurrent is active.\n\nA bit can belong to any number of groups and still have its own entity.",
+        "data": {
+          "name": "Name",
+          "members": "Bits",
+          "logic": "Logic",
+          "device_class": "Entity type",
+          "invert": "Invert"
+        },
+        "data_description": {
+          "members": "Members are evaluated after their own inversion, so a bit already marked as inverted contributes its meaning.",
+          "logic": "Any means the group is on as soon as one member is on.",
+          "device_class": "Decides the icon and the on/off wording in the frontend. Leave empty for a plain on/off sensor.",
+          "invert": "Flips the result of the whole group."
+        }
+      },
+      "edit_group": {
+        "title": "Edit group",
+        "description": "Changes apply to the existing entity, so its history is kept.",
+        "data": {
+          "name": "Name",
+          "members": "Bits",
+          "logic": "Logic",
+          "device_class": "Entity type",
+          "invert": "Invert"
+        },
+        "data_description": {
+          "members": "Members are evaluated after their own inversion, so a bit already marked as inverted contributes its meaning.",
+          "logic": "Any means the group is on as soon as one member is on.",
+          "device_class": "Decides the icon and the on/off wording in the frontend. Leave empty for a plain on/off sensor.",
+          "invert": "Flips the result of the whole group."
+        }
+      },
+      "edit": {
+        "title": "Edit",
+        "description": "Pick what to change.",
+        "data": {
+          "target": "Bit or group"
+        }
+      },
+      "remove": {
+        "title": "Remove",
+        "description": "Everything selected is deleted along with its entity. A removed bit also disappears from every group that used it.",
+        "data": {
+          "target": "Bits and groups"
+        }
+      },
+      "no_bits": {
+        "title": "No bits yet",
+        "description": "A group combines bits, so there has to be at least one to pick from. Add a bit first."
+      },
+      "import_template": {
+        "title": "Import from template",
+        "description": "Create every bit and group of a register at once. Templates are YAML files in {path} describing a known device — see the README there for the format.",
+        "data": {
+          "template": "Template",
+          "mode": "If bits already exist"
+        },
+        "data_description": {
+          "mode": "Merging leaves existing bits alone, so applying the same template twice changes nothing."
+        }
+      },
+      "no_templates": {
+        "title": "No templates found",
+        "description": "There is nothing to import. Put a YAML file in {path}, or configure one bitfield by hand and export it."
+      },
+      "imported": {
+        "title": "Imported",
+        "description": "{template}: {created} created, {skipped} skipped.\n\nRemember to choose Finish to save."
+      },
+      "export_template": {
+        "title": "Export as template",
+        "description": "Write the current configuration — {bits} bit(s) and {groups} group(s) — to a YAML file in {path}, ready to apply to another device of the same kind.\n\nAn existing file with the same name is overwritten.",
+        "data": {
+          "filename": "File name"
+        },
+        "data_description": {
+          "filename": "The .yaml extension is added automatically."
+        }
+      },
+      "nothing_to_export": {
+        "title": "Nothing to export",
+        "description": "Define at least one bit first."
+      },
+      "exported": {
+        "title": "Exported",
+        "description": "Written to {path}."
+      },
+      "templates_unreadable": {
+        "title": "Templates could not be listed",
+        "description": "{path} could not be read:\n\n{error}\n\nCheck that the directory exists and that Home Assistant may read it."
+      },
+      "menu": {
+        "title": "Bitfield",
+        "description": "Configured: {bits} bit(s), {groups} group(s).\n\nNothing is saved until you choose Finish.",
+        "menu_options": {
+          "add_bit": "Add a bit",
+          "add_group": "Add a group",
+          "edit": "Edit",
+          "remove": "Remove",
+          "import_template": "Import from template",
+          "export_template": "Export as template",
+          "finish": "Finish"
+        }
+      }
+    },
+    "error": {
+      "name_required": "Enter a name.",
+      "index_in_use": "Another bit already uses this index.",
+      "members_required": "Select at least one bit.",
+      "template_not_found": "That template is gone: {error}",
+      "template_unreadable": "The template file could not be read: {error}",
+      "template_invalid": "The template is not valid: {error}",
+      "write_denied": "No permission to write there: {error}",
+      "write_failed": "The file could not be written: {error}",
+      "unexpected_error": "Something unexpected went wrong: {error}. The full traceback is in the Home Assistant log."
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "merge": "Keep them and add what is missing",
+        "replace": "Delete them and start from the template"
+      }
+    },
+    "logic": {
+      "options": {
+        "any": "Any of the bits (OR)",
+        "all": "All of the bits (AND)"
+      }
+    },
+    "device_class": {
+      "options": {
+        "battery": "Battery low",
+        "battery_charging": "Battery charging",
+        "carbon_monoxide": "Carbon monoxide detected",
+        "cold": "Cold",
+        "connectivity": "Connected",
+        "door": "Door",
+        "garage_door": "Garage door",
+        "gas": "Gas detected",
+        "heat": "Hot",
+        "light": "Light detected",
+        "lock": "Lock (on = unlocked)",
+        "moisture": "Moisture or leak",
+        "motion": "Motion",
+        "moving": "Moving",
+        "occupancy": "Occupancy",
+        "opening": "Opening",
+        "plug": "Plugged in",
+        "power": "Power detected",
+        "presence": "Presence (on = home)",
+        "problem": "Problem",
+        "running": "Running",
+        "safety": "Safety (on = unsafe)",
+        "smoke": "Smoke detected",
+        "sound": "Sound detected",
+        "tamper": "Tampering",
+        "update": "Update available",
+        "vibration": "Vibration",
+        "window": "Window"
+      }
+    }
+  }
+}

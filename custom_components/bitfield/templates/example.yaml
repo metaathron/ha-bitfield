@@ -1,0 +1,59 @@
+# A commented example. It describes no real device — it is here to show the
+# format. See README.md in this directory for the full set of rules.
+#
+# Delete this file if it clutters the import list; nothing depends on it.
+
+name: Example — generic 8-bit fault register
+version: 1
+
+bits:
+  # The simplest possible bit: an index and a name.
+  - index: 0
+    name: Overvoltage
+    device_class: problem
+
+  - index: 1
+    name: Undervoltage
+    device_class: problem
+
+  - index: 2
+    name: Overcurrent
+    device_class: problem
+
+  - index: 3
+    name: Undercurrent
+    device_class: problem
+
+  # Not a fault — device_class changes how the state is worded in the frontend.
+  - index: 4
+    name: Fan running
+    device_class: running
+
+  # Active low: the device reports 0 while it is overheating.
+  - index: 5
+    name: Overheating
+    device_class: heat
+    invert: true
+
+  # Defined so groups can use it, but with no entity of its own.
+  - index: 6
+    name: Internal watchdog
+    entity: false
+
+  - index: 7
+    name: Emergency stop
+    device_class: safety
+
+groups:
+  # On as soon as any of bits 0-3 is set.
+  - name: Power supply problem
+    bits: [0, 1, 2, 3]
+    logic: any
+    device_class: problem
+
+  # On only when every member is on. Note that bit 5 contributes its meaning,
+  # not its raw value — its inversion is already accounted for.
+  - name: Thermal shutdown imminent
+    bits: [4, 5]
+    logic: all
+    device_class: problem
