@@ -20,8 +20,6 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-import voluptuous as vol
-
 from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
@@ -31,6 +29,7 @@ from homeassistant.config_entries import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
 from homeassistant.util import slugify
+import voluptuous as vol
 
 from .const import (
     CONF_BITS,
@@ -696,9 +695,7 @@ class _BitfieldEditor:
                 {
                     vol.Required(
                         CONF_FILENAME,
-                        description={
-                            "suggested_value": _template_filename("", title)
-                        },
+                        description={"suggested_value": _template_filename("", title)},
                     ): selector.TextSelector()
                 }
             ),
