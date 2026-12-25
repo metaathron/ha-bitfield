@@ -13,7 +13,7 @@ body:
   - type: input
     id: integration-version
     attributes:
-      label: ha-bitfield version
+      label: ha-bitfield integration version
       description: Specific integration version (not "latest") — see HACS or manifest.json
       placeholder: "e.g. 0.1.0"
     validations:
