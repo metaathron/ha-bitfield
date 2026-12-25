@@ -97,7 +97,9 @@ class BitfieldBaseBinarySensor(BinarySensorEntity):
     async def async_added_to_hass(self) -> None:
         """Subscribe to source updates."""
         await super().async_added_to_hass()
-        self.async_on_remove(self._runtime.async_add_listener(self.async_write_ha_state))
+        self.async_on_remove(
+            self._runtime.async_add_listener(self.async_write_ha_state)
+        )
 
     @property
     def available(self) -> bool:
@@ -163,9 +165,7 @@ class BitfieldGroupBinarySensor(BitfieldBaseBinarySensor):
                     self._attr_name,
                 )
                 continue
-            self._members.append(
-                (member[CONF_INDEX], member.get(CONF_INVERT, False))
-            )
+            self._members.append((member[CONF_INDEX], member.get(CONF_INVERT, False)))
 
     @property
     def available(self) -> bool:

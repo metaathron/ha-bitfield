@@ -24,7 +24,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-OUT = Path(__file__).resolve().parent.parent / "custom_components" / "bitfield" / "brand"
+OUT = (
+    Path(__file__).resolve().parent.parent / "custom_components" / "bitfield" / "brand"
+)
 
 FONT_PATH = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
@@ -88,9 +90,7 @@ def draw_byte(size: int, colours: dict) -> Image.Image:
 def draw_logo(height: int, colours: dict) -> Image.Image:
     """Draw the mark next to the wordmark, trimmed to the subject."""
     canvas_h = height * SS
-    mark = draw_byte(height, colours).resize(
-        (canvas_h, canvas_h), Image.LANCZOS
-    )
+    mark = draw_byte(height, colours).resize((canvas_h, canvas_h), Image.LANCZOS)
 
     font_size = int(canvas_h * 0.42)
     font = ImageFont.truetype(FONT_PATH, font_size)

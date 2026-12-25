@@ -15,8 +15,8 @@ working copy without touching Home Assistant at all.
 
 from __future__ import annotations
 
-import logging
 from dataclasses import dataclass, field
+import logging
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
