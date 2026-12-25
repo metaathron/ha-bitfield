@@ -49,11 +49,8 @@ reads the source once no matter how many bits you define.
 
 ## Requirements
 
-- Home Assistant 2025.1 or newer
+- Home Assistant 2026.8 or newer
 - A source entity reporting a whole number — `sensor`, `number` or `input_number`
-
-The integration ships its own icon and logo, which Home Assistant 2026.3 and newer display; on
-older versions everything works, the entry just shows a placeholder image.
 
 Anything that produces an integer works: Modbus, MQTT, ESPHome, a REST sensor, a template.
 

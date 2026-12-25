@@ -5,7 +5,7 @@ from __future__ import annotations
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -116,3 +116,26 @@ async def test_renamed_source_is_followed(
     hass.states.async_set("sensor.renamed", "1")
     await hass.async_block_till_done()
     assert _states(hass)["overheating"] == STATE_ON
+
+
+async def test_device_is_linked_to_source_device(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    """The device is connected through the device of the source entity."""
+    boiler = MockConfigEntry(domain="test")
+    boiler.add_to_hass(hass)
+    source_device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=boiler.entry_id, identifiers={("test", "boiler")}
+    )
+    er.async_get(hass).async_get_or_create(
+        "sensor",
+        "test",
+        "status",
+        suggested_object_id="boiler_status",
+        config_entry=boiler,
+        device_id=source_device.id,
+    )
+    await setup_entry(hass, entry)
+    (device,) = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert device.name == "Boiler"
+    assert device.via_device_id == source_device.id

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
@@ -119,27 +120,27 @@ def build_device_info(hass: HomeAssistant, entry: ConfigEntry) -> DeviceInfo:
     Since Home Assistant 2026.8 a device belongs to exactly one config entry,
     so the entities cannot be placed on the source's own device card. Instead
     an own device is created and linked back to the source device with
-    ``via_device``, which the frontend renders as a connection.
+    ``via_device_id``, which the frontend renders as a connection.
     """
     source_entity_id: str = entry.data[CONF_SOURCE]
 
-    info = DeviceInfo(
-        identifiers={(DOMAIN, entry.entry_id)},
-        name=entry.title,
-        entry_type=DeviceEntryType.SERVICE,
-    )
+    fields: dict[str, Any] = {
+        "identifiers": {(DOMAIN, entry.entry_id)},
+        "name": entry.title,
+        "entry_type": DeviceEntryType.SERVICE,
+    }
 
     ent_reg = er.async_get(hass)
     source = ent_reg.async_get(source_entity_id)
-    if source is None or source.device_id is None:
-        return info
+    if source is not None and source.device_id is not None:
+        source_device = dr.async_get(hass).async_get(source.device_id)
+        if source_device is not None:
+            # A child device cannot be linked to, its parent can.
+            fields["via_device_id"] = (
+                getattr(source_device, "parent_device_id", None) or source_device.id
+            )
 
-    dev_reg = dr.async_get(hass)
-    source_device = dev_reg.async_get(source.device_id)
-    if source_device is not None and source_device.identifiers:
-        info["via_device"] = next(iter(source_device.identifiers))
-
-    return info
+    return DeviceInfo(**fields)
 
 
 def default_title(hass: HomeAssistant, source_entity_id: str) -> str:
