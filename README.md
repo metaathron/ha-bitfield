@@ -54,24 +54,27 @@ reads the source once no matter how many bits you define.
 
 Anything that produces an integer works: Modbus, MQTT, ESPHome, a REST sensor, a template.
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
-**HACS (custom repository)**
+### Installation via the Home Assistant Marketplace / HACS
 
-1. Add this repository as a custom repository in HACS:
+1. Open this repository in your Home Assistant. It is added as a custom repository if it is not in the catalog yet:
 
-[![Add Repository](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=metaathron&repository=ha-bitfield&category=Integration)
+[![Open this repository in the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=metaathron&repository=ha-bitfield&category=integration)
 
-2. Install **Bitfield**.
-3. Restart Home Assistant.
-4. Add the integration:
+2. Install the integration and restart Home Assistant.
+3. Set up the integration using the UI:
 
 [![Add Integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=bitfield)
 
-**Manual**
+### Manual Installation
 
-Copy `custom_components/bitfield` into your `config/custom_components/` directory and restart
-Home Assistant.
+1. Download `bitfield.zip` from the [latest release](https://github.com/metaathron/ha-bitfield/releases/latest).
+2. Extract it to `custom_components/bitfield` in the configuration directory of Home Assistant.
+3. Restart Home Assistant.
+4. Set up the integration using the button above.
+<!-- ha-marketplace:exclude-end -->
 
 ## Setup
 

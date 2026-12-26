@@ -1,5 +1,9 @@
 ## v1.1.0
 
+### New
+
+- Diagnostics can be downloaded from the page of the integration. Names and the source entity are hidden.
+
 ### Changed
 
 - Added the category shown in the Home Assistant Marketplace.
@@ -7,6 +11,7 @@
 
 ### Development
 
+- The installation steps in the README are hidden in the Home Assistant Marketplace.
 - Tightened the permissions of the GitHub workflows, pinned the actions they use and added a security policy.
 - Added tests, linting and Dependabot.
 
