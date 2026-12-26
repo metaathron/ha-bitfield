@@ -1,6 +1,7 @@
 {
   "domain": "bitfield",
   "name": "Bitfield",
+  "categories": ["helpers.calculate_value"],
   "codeowners": ["@metaathron"],
   "config_flow": true,
   "documentation": "https://github.com/metaathron/ha-bitfield",
