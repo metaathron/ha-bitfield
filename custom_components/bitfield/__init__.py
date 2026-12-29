@@ -7,25 +7,45 @@ bit, plus optional groups that combine several bits into a single entity.
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import (
     EventStateChangedData,
     async_track_entity_registry_updated_event,
     async_track_state_change_event,
 )
+from homeassistant.helpers.typing import ConfigType
 
-from .const import CONF_BITS, CONF_CREATE_ENTITY, CONF_GROUPS, CONF_ID, CONF_SOURCE
+from .const import (
+    CONF_BITS,
+    CONF_CREATE_ENTITY,
+    CONF_GROUPS,
+    CONF_ID,
+    CONF_SOURCE,
+    DOMAIN,
+)
 from .coordinator import BitfieldRuntime
+from .template import TEMPLATES_DIRNAME, move_legacy_templates
 
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR]
 
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
 BitfieldConfigEntry = ConfigEntry[BitfieldRuntime]
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Bring templates of older versions to safety."""
+    directory = Path(hass.config.path(TEMPLATES_DIRNAME))
+    await hass.async_add_executor_job(move_legacy_templates, directory)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: BitfieldConfigEntry) -> bool:

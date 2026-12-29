@@ -1,3 +1,16 @@
+## v1.2.0
+
+### Fixed
+
+- **Your templates are no longer deleted by an update.** They were kept in the directory of the integration, which every update replaces. They are now in `bitfield_templates` in the Home Assistant configuration directory.
+
+Templates you already have are moved there when Home Assistant starts, if you update from the Marketplace or HACS. If you update by hand, copy them out of `custom_components/bitfield/templates/` first.
+
+### Changed
+
+- The example that comes with the integration is listed as `examples/example` when importing a template.
+- Templates stay in place when the integration is uninstalled.
+
 ## v1.1.0
 
 ### New

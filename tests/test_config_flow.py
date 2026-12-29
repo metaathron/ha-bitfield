@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
@@ -15,6 +16,7 @@ from custom_components.bitfield.config_flow import _template_filename
 from custom_components.bitfield.const import (
     CONF_BITS,
     CONF_CREATE_ENTITY,
+    CONF_FILENAME,
     CONF_GROUPS,
     CONF_ID,
     CONF_INDEX,
@@ -45,14 +47,14 @@ def _bit_input(name: str, index: int) -> dict[str, Any]:
     }
 
 
-async def _start_flow(hass: HomeAssistant) -> str:
+async def _start_flow(hass: HomeAssistant, source: str = SOURCE) -> str:
     """Pick the source and stop at the menu."""
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
     assert result["type"] is FlowResultType.FORM
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_SOURCE: SOURCE, CONF_NAME: "Boiler"}
+        result["flow_id"], {CONF_SOURCE: source, CONF_NAME: "Boiler"}
     )
     assert result["type"] is FlowResultType.MENU
     return result["flow_id"]
@@ -140,12 +142,56 @@ async def test_import_template(hass: HomeAssistant) -> None:
     result = await _choose(flow, flow_id, "import_template")
     assert result["step_id"] == "import_template"
     result = await flow.async_configure(
-        flow_id, {CONF_TEMPLATE: "example.yaml", CONF_MODE: MODE_MERGE}
+        flow_id, {CONF_TEMPLATE: "examples/example.yaml", CONF_MODE: MODE_MERGE}
     )
     assert result["step_id"] == "imported"
     result = await flow.async_configure(flow_id, {})
     assert result["type"] is FlowResultType.MENU
     assert result["description_placeholders"]["bits"] != "0"
+
+
+async def test_template_survives_an_update(
+    hass: HomeAssistant, entry: MockConfigEntry, tmp_path: Path
+) -> None:
+    """Exported templates are kept outside the integration and offered again."""
+    hass.config.config_dir = str(tmp_path)
+    entry.add_to_hass(hass)
+    options = hass.config_entries.options
+    flow_id = (await options.async_init(entry.entry_id))["flow_id"]
+    await _choose(options, flow_id, "export_template")
+    result = await options.async_configure(flow_id, {CONF_FILENAME: "example"})
+    assert result["step_id"] == "exported"
+    assert (tmp_path / "bitfield_templates" / "example.yaml").is_file()
+
+    # Same name as the shipped example, both can be told apart.
+    flow = hass.config_entries.flow
+    flow_id = await _start_flow(hass, "sensor.second_boiler")
+    result = await _choose(flow, flow_id, "import_template")
+    offered = result["data_schema"].schema[CONF_TEMPLATE].config["options"]
+    assert [option["label"] for option in offered] == ["example", "examples/example"]
+    await flow.async_configure(
+        flow_id, {CONF_TEMPLATE: "example.yaml", CONF_MODE: MODE_MERGE}
+    )
+    result = await flow.async_configure(flow_id, {})
+    assert result["description_placeholders"] == {"bits": "3", "groups": "2"}
+
+
+async def test_deleted_template_is_reported(
+    hass: HomeAssistant, tmp_path: Path
+) -> None:
+    """A template deleted while the form is open does not break the flow."""
+    hass.config.config_dir = str(tmp_path)
+    template = tmp_path / "bitfield_templates" / "gone.yaml"
+    template.parent.mkdir()
+    template.write_text("bits: [{index: 0, name: A}]")
+    flow = hass.config_entries.flow
+    flow_id = await _start_flow(hass)
+    await _choose(flow, flow_id, "import_template")
+    template.unlink()
+    result = await flow.async_configure(
+        flow_id, {CONF_TEMPLATE: "gone.yaml", CONF_MODE: MODE_MERGE}
+    )
+    assert result["errors"] == {"base": "template_not_found"}
 
 
 async def test_reconfigure(hass: HomeAssistant, entry: MockConfigEntry) -> None:

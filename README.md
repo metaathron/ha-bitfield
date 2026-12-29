@@ -134,8 +134,8 @@ Ten identical inverters should not mean clicking through the same twenty bits te
 **Export as template** and **Import from template** are two entries in the Configure menu.
 
 Configure one device by hand, export it, and apply the result to the rest. Templates are plain
-YAML in [`custom_components/bitfield/templates/`](custom_components/bitfield/templates/), so they
-can be hand-edited, shared and reviewed:
+YAML in `bitfield_templates` in your Home Assistant configuration directory, so they can be
+hand-edited, shared and reviewed:
 
 ```yaml
 name: Growatt SPH — inverter status word
@@ -162,10 +162,14 @@ either merging — existing bits are kept and only what is missing gets added, s
 template twice changes nothing — or replacing everything.
 
 **[The full template format, with every field and validation
-rule →](custom_components/bitfield/templates/README.md)**
+rule →](custom_components/bitfield/examples/README.md)**
 
-Note that the templates directory is removed when the integration is uninstalled — deliberately,
-so an uninstall leaves nothing behind. Keep a copy of anything you would miss.
+Your templates survive updates and an uninstall; delete the directory yourself if you no longer
+need it.
+
+Up to version 1.1.0 templates were kept in `custom_components/bitfield/templates/`. They are moved
+to the new directory when Home Assistant starts. **If you update by hand, copy your templates out
+of that directory first** in case you replace the whole integration directory.
 
 ## Devices
 

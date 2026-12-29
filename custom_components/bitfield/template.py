@@ -16,8 +16,10 @@ working copy without touching Home Assistant at all.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from hashlib import sha256
 import logging
 from pathlib import Path
+import shutil
 from typing import Any
 from uuid import uuid4
 
@@ -42,7 +44,18 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 TEMPLATE_VERSION = 1
-TEMPLATES_DIRNAME = "templates"
+# The user's templates, in the Home Assistant configuration directory. Updates
+# replace the integration's own directory, so nothing of the user may live there.
+TEMPLATES_DIRNAME = "bitfield_templates"
+# Shipped with the integration, read-only.
+EXAMPLES_DIRECTORY = Path(__file__).parent / "examples"
+# Where templates were kept up to 1.1.0. hacs.json lists it as persistent, so it
+# survives the update that brings this version.
+LEGACY_DIRECTORY = Path(__file__).parent / "templates"
+# example.yaml as it was shipped in that directory, never changed until then.
+LEGACY_EXAMPLE_SHA256 = (
+    "e70e3f370dfaba769ce9d1a4795f9dfed09b4d400e554515a70885a234ab4789"
+)
 TEMPLATE_SUFFIXES = (".yaml", ".yml")
 
 # YAML keys
@@ -343,14 +356,8 @@ def template_from_options(
 # --------------------------------------------------------------------------
 
 
-def templates_directory() -> Path:
-    """Return the directory templates are read from and written to."""
-    return Path(__file__).parent / TEMPLATES_DIRNAME
-
-
-def list_template_files() -> list[Path]:
-    """Return every template file, sorted by name."""
-    directory = templates_directory()
+def list_template_files(directory: Path) -> list[Path]:
+    """Return every template file in a directory, sorted by name."""
     if not directory.is_dir():
         return []
     return sorted(
@@ -411,6 +418,62 @@ def write_template_file(path: Path, content: str) -> None:
         raise TemplateError(
             f"{path} could not be written: {err.strerror or err}", code="write_failed"
         ) from err
+
+
+def _is_shipped(path: Path) -> bool:
+    """Return whether a file in the legacy directory came with the integration."""
+    if path.name == "README.md":
+        return True
+    if path.name != "example.yaml":
+        return False
+    content = path.read_bytes().replace(b"\r\n", b"\n")
+    return sha256(content).hexdigest() == LEGACY_EXAMPLE_SHA256
+
+
+def _free_path(directory: Path, name: str) -> Path:
+    """Return a path in the directory that does not overwrite anything."""
+    path = directory / name
+    number = 2
+    while path.exists():
+        path = directory / f"{Path(name).stem}_{number}{Path(name).suffix}"
+        number += 1
+    return path
+
+
+def move_legacy_templates(directory: Path) -> list[Path]:
+    """Move the user's templates out of the integration's own directory.
+
+    Returns where they went. What cannot be moved stays where it is and is
+    tried again next time.
+    """
+    moved: list[Path] = []
+    try:
+        _move_legacy_templates(directory, moved)
+    except OSError as err:
+        _LOGGER.warning(
+            "Cannot move templates from %s to %s: %s", LEGACY_DIRECTORY, directory, err
+        )
+    if moved:
+        _LOGGER.info("Moved %d template(s) to %s", len(moved), directory)
+    return moved
+
+
+def _move_legacy_templates(directory: Path, moved: list[Path]) -> None:
+    if not LEGACY_DIRECTORY.is_dir():
+        return
+
+    for path in list_template_files(LEGACY_DIRECTORY):
+        if _is_shipped(path):
+            continue
+        directory.mkdir(parents=True, exist_ok=True)
+        target = _free_path(directory, path.name)
+        shutil.move(path, target)
+        moved.append(target)
+
+    # Only what was shipped may be left now. Anything else is not ours to delete.
+    rest = list(LEGACY_DIRECTORY.iterdir())
+    if all(path.is_file() and _is_shipped(path) for path in rest):
+        shutil.rmtree(LEGACY_DIRECTORY)
 
 
 # --------------------------------------------------------------------------

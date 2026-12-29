@@ -18,6 +18,7 @@ occurred", which is worth remembering before inventing a new screen.
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 from typing import Any
 
 from homeassistant.config_entries import (
@@ -61,19 +62,28 @@ from .const import (
 )
 from .coordinator import default_title
 from .template import (
+    EXAMPLES_DIRECTORY,
     TEMPLATE_SUFFIXES,
+    TEMPLATES_DIRNAME,
     TemplateError,
     apply_template,
     dump_template,
     list_template_files,
+    move_legacy_templates,
     new_id,
     read_template_file,
     template_from_options,
-    templates_directory,
     write_template_file,
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+TEMPLATE_FORMAT_URL = (
+    "https://github.com/metaathron/ha-bitfield"
+    "/blob/main/custom_components/bitfield/examples/README.md"
+)
+# Tells a shipped example from a file of the user with the same name.
+EXAMPLE_PREFIX = "examples/"
 
 MENU_OPTIONS = [
     "add_bit",
@@ -557,15 +567,26 @@ class _BitfieldEditor:
 
     # -- templates --------------------------------------------------------
 
+    def _templates_directory(self) -> Path:
+        """Return the directory of the user's templates."""
+        return Path(self.hass.config.path(TEMPLATES_DIRNAME))
+
     async def async_step_import_template(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Create bits and groups in bulk from a template file."""
         self._ensure_loaded()
-        directory = templates_directory()
+        directory = self._templates_directory()
+
+        def _list_files() -> dict[str, Path]:
+            # Not done by async_setup before the first bitfield is added.
+            move_legacy_templates(directory)
+            own = {path.name: path for path in list_template_files(directory)}
+            shipped = list_template_files(EXAMPLES_DIRECTORY)
+            return own | {f"{EXAMPLE_PREFIX}{path.name}": path for path in shipped}
 
         try:
-            files = await self.hass.async_add_executor_job(list_template_files)
+            files = await self.hass.async_add_executor_job(_list_files)
         except OSError as err:
             _LOGGER.error("Cannot list templates in %s: %s", directory, err)
             self._notice = {"path": str(directory), "error": str(err)}
@@ -576,10 +597,16 @@ class _BitfieldEditor:
             return await self.async_step_no_templates()
 
         errors: dict[str, str] = {}
-        placeholders: dict[str, str] = {"path": str(directory), "error": ""}
+        placeholders: dict[str, str] = {
+            "path": str(directory),
+            "format_url": TEMPLATE_FORMAT_URL,
+            "error": "",
+        }
 
         if user_input is not None:
-            path = directory / user_input[CONF_TEMPLATE]
+            selected = user_input[CONF_TEMPLATE]
+            # Deleted since the form was shown: reported as not found below.
+            path = files.get(selected, directory / Path(selected).name)
             try:
                 template = await self.hass.async_add_executor_job(
                     read_template_file, path
@@ -610,9 +637,9 @@ class _BitfieldEditor:
                         selector.SelectSelectorConfig(
                             options=[
                                 selector.SelectOptionDict(
-                                    value=path.name, label=path.stem
+                                    value=key, label=key.rpartition(".")[0]
                                 )
-                                for path in files
+                                for key in files
                             ],
                             mode=selector.SelectSelectorMode.DROPDOWN,
                         )
@@ -659,7 +686,7 @@ class _BitfieldEditor:
             self._notice = {}
             return await self.async_step_nothing_to_export()
 
-        directory = templates_directory()
+        directory = self._templates_directory()
         title = self._editor_title()
         template = template_from_options(title, self._bits, self._groups)
 

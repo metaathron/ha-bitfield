@@ -1,7 +1,8 @@
 # A commented example. It describes no real device — it is here to show the
 # format. See README.md in this directory for the full set of rules.
 #
-# Delete this file if it clutters the import list; nothing depends on it.
+# Updates replace this file. To change it, copy it to bitfield_templates in the
+# Home Assistant configuration directory.
 
 name: Example — generic 8-bit fault register
 version: 1

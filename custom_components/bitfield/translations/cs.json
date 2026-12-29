@@ -115,7 +115,7 @@
       },
       "import_template": {
         "title": "Import ze šablony",
-        "description": "Vytvoří najednou všechny bity a skupiny jednoho registru. Šablony jsou YAML soubory ve složce {path} popisující známé zařízení — formát je popsaný v tamním README.",
+        "description": "Vytvoří najednou všechny bity a skupiny jednoho registru. Tvoje šablony jsou YAML soubory ve složce {path}, viz [jejich formát]({format_url}). Ty, které začínají na examples/, jsou součástí integrace.",
         "data": {
           "template": "Šablona",
           "mode": "Když už nějaké bity existují"
@@ -276,7 +276,7 @@
       },
       "import_template": {
         "title": "Import ze šablony",
-        "description": "Vytvoří najednou všechny bity a skupiny jednoho registru. Šablony jsou YAML soubory ve složce {path} popisující známé zařízení — formát je popsaný v tamním README.",
+        "description": "Vytvoří najednou všechny bity a skupiny jednoho registru. Tvoje šablony jsou YAML soubory ve složce {path}, viz [jejich formát]({format_url}). Ty, které začínají na examples/, jsou součástí integrace.",
         "data": {
           "template": "Šablona",
           "mode": "Když už nějaké bity existují"

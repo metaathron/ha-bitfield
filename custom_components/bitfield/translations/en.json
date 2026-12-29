@@ -115,7 +115,7 @@
       },
       "import_template": {
         "title": "Import from template",
-        "description": "Create every bit and group of a register at once. Templates are YAML files in {path} describing a known device — see the README there for the format.",
+        "description": "Create every bit and group of a register at once. Your own templates are YAML files in {path}, see [their format]({format_url}). Those starting with examples/ come with the integration.",
         "data": {
           "template": "Template",
           "mode": "If bits already exist"
@@ -276,7 +276,7 @@
       },
       "import_template": {
         "title": "Import from template",
-        "description": "Create every bit and group of a register at once. Templates are YAML files in {path} describing a known device — see the README there for the format.",
+        "description": "Create every bit and group of a register at once. Your own templates are YAML files in {path}, see [their format]({format_url}). Those starting with examples/ come with the integration.",
         "data": {
           "template": "Template",
           "mode": "If bits already exist"

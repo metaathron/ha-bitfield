@@ -1,15 +1,15 @@
 # Bitfield templates
 
 A template describes one register: which bits it has, what they mean, and which
-groups combine them. Drop a `.yaml` file in this directory and it shows up under
+groups combine them. Drop a `.yaml` file in `bitfield_templates` in your Home
+Assistant configuration directory and it shows up under
 **Import from template** on the integration page.
 
 The quickest way to write one is not to write one: configure a device by hand,
-then use **Export as template**. The file lands here.
+then use **Export as template**. The file lands in the same directory.
 
-> **This directory is removed when the integration is uninstalled.** That is
-> deliberate — an uninstall should leave nothing behind. Keep a copy elsewhere
-> of anything you would miss.
+> **Do not put your own templates next to this file.** This directory belongs to
+> the integration and every update replaces it.
 
 ## Format
 
